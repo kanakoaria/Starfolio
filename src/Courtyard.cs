@@ -32,7 +32,7 @@ public partial class Starfolio {
   var back=ActionButton("返回");back.Margin=new Thickness(9,0,0,0);back.IsCancel=true;back.Click+=(s,e)=>d.Close();
   DockPanel.SetDock(back,Dock.Right);title.Children.Add(back);
   var play=ActionButton("");play.Margin=new Thickness(0);play.Name="PlayPause";DockPanel.SetDock(play,Dock.Right);title.Children.Add(play);
-  var heading=Block("姐妹庭院",22,"#312947");heading.VerticalAlignment=VerticalAlignment.Center;heading.Margin=new Thickness(0,0,18,0);heading.FontWeight=FontWeights.Bold;title.Children.Add(heading);
+  var heading=DisplayType.Label("姐妹庭院",Swatch("Ink"));heading.Margin=new Thickness(0,0,18,0);title.Children.Add(heading);
   var tip=Block("点立绘问好，移动鼠标逗逗云朵。",13,"#736F82");tip.VerticalAlignment=VerticalAlignment.Center;title.Children.Add(tip);
   var alert=new Border{Name="GardenAlert",Background=Swatch("Warning"),Padding=new Thickness(13,8,13,8),CornerRadius=new CornerRadius(10),Margin=new Thickness(0,0,0,11)};
   var notice=new TextBlock{FontSize=13,Foreground=Swatch("WarningInk"),TextWrapping=TextWrapping.Wrap};
@@ -47,19 +47,19 @@ public partial class Starfolio {
   var avatar=new Border{Width=51,Height=51,CornerRadius=new CornerRadius(15),Margin=new Thickness(0,0,13,0)};
   RenderOptions.SetBitmapScalingMode(avatar,BitmapScalingMode.HighQuality);actions.Children.Add(avatar);
   var speech=new StackPanel{VerticalAlignment=VerticalAlignment.Center};actions.Children.Add(speech);
-  var by=Block("",14,"#6950AE");by.FontWeight=FontWeights.Bold;by.Margin=new Thickness(0,0,0,4);speech.Children.Add(by);
+  var by=DisplayType.Role("",Swatch("AccentText"),0);by.Margin=new Thickness(0,0,0,4);speech.Children.Add(by);
   var line=Block("",14,"#353448");line.Name="Response";speech.Children.Add(line);
   var stage=new Grid();root.Children.Add(stage);
   var scene=new DragonScene(look.Theme){Name="StarLake",Motion=look.Motion};
   stage.Children.Add(scene);FollowPointer(stage,scene);
   var hits=new UniformGrid{Columns=2,Rows=1};stage.Children.Add(hits);
-  var labels=new TextBlock[2];var status=new TextBlock[2];var icons=new Image[2];var greetings=new int[2];
+  var labels=new RoleCaption[2];var status=new TextBlock[2];var icons=new Image[2];var greetings=new int[2];
   bool awaitingStar=false;
   Action<int,int> respond=(i,action)=>{
    awaitingStar=false;
    avatar.Background=new ImageBrush(faces[i]){Stretch=Stretch.UniformToFill};
-   by.Foreground=Swatch(i==0?"AccentText":"Rose");
-   by.Text=RoleName(i);
+   by.Caption.Foreground=Swatch(i==0?"AccentText":"Rose");
+   by.Caption.SetResourceReference(FrameworkElement.StyleProperty,i==0?"sfName":"sfNamePlus");by.Caption.Text=RoleName(i);
    line.Text=look.Lines?GardenLine(i,action,greetings[i]%2):
     (action==0?"已向"+look.Names[i]+"问好。":action==1?"星光已传给"+look.Names[i]+"。":"已许愿，愿你心想事成。");
   };
@@ -81,7 +81,7 @@ public partial class Starfolio {
    };
    icons[i]=new Image{Width=33,Height=30,Margin=new Thickness(0,0,7,0)};info.Children.Add(icons[i]);
    var caption=new StackPanel();info.Children.Add(caption);
-   labels[i]=new TextBlock{FontSize=13,FontWeight=FontWeights.Bold,Foreground=Brushes.White,Text=RoleName(i),TextTrimming=TextTrimming.CharacterEllipsis,MaxWidth=154};
+   labels[i]=DisplayType.Role(RoleName(i),Brushes.White,i);labels[i].MaxWidth=154;labels[i].ToolTip=RoleName(i);
    status[i]=new TextBlock{Name="LakeState"+i,TextTrimming=TextTrimming.CharacterEllipsis,FontSize=12,Margin=new Thickness(0,3,0,0),Foreground=Palette.Raw(i==0?"#C6F1FF":"#FFD4E9")};
    caption.Children.Add(labels[i]);caption.Children.Add(status[i]);stage.Children.Add(tag);
   }
@@ -94,7 +94,7 @@ public partial class Starfolio {
    awaitingStar=true;
    int sender=1-scene.Carrier;
    avatar.Background=new ImageBrush(faces[sender]){Stretch=Stretch.UniformToFill};
-   by.Foreground=Swatch(sender==0?"AccentText":"Rose");by.Text=RoleName(sender);
+   by.Caption.Foreground=Swatch(sender==0?"AccentText":"Rose");by.Caption.SetResourceReference(FrameworkElement.StyleProperty,sender==0?"sfName":"sfNamePlus");by.Caption.Text=RoleName(sender);
    line.Text=look.Lines?(look.Tones[sender]==1?"接好啦，星星来咯！":"把这颗星送给"+look.Names[scene.Carrier]+"。"):"正在传递星光…";
   };
   wish.Click+=(s,e)=>{scene.Wish();respond(scene.Carrier,2);};

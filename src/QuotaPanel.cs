@@ -8,6 +8,50 @@ using System.Windows.Threading;
 using System.Threading;
 using Forms=System.Windows.Forms;
 
+// The star's centre follows the exact percentage. Extra padding lets it reach either end.
+internal sealed class QuotaTrail:FrameworkElement {
+ static readonly Geometry star=Star();
+ static Geometry Star(){
+  var points=new Point[10];
+  for(int i=0;i<10;i++){
+   double a=Math.PI*(.2*i-.5),radius=i%2==0?6.15:3.36;
+   points[i]=new Point(Math.Cos(a)*radius,Math.Sin(a)*radius);
+  }
+  var figure=new PathFigure{StartPoint=points[0],IsClosed=true,IsFilled=true};
+  figure.Segments.Add(new PolyLineSegment(points.Skip(1),true));
+  var geometry=new PathGeometry(new[]{figure});geometry.Freeze();return geometry;
+ }
+ internal readonly int Value;
+ readonly Brush fill,tip;
+ public QuotaTrail(int value,string start,string end){
+  Value=Math.Max(0,Math.Min(100,value));
+  Height=14;Margin=new Thickness(-5,0,-5,0);IsHitTestVisible=false;
+  tip=Palette.Raw(end);
+  var gradient=new LinearGradientBrush(Palette.Raw(start).Color,((SolidColorBrush)tip).Color,0);
+  gradient.Freeze();fill=gradient;
+ }
+ protected override void OnRender(DrawingContext dc){
+  double full=ActualWidth-14,mid=ActualHeight/2;
+  if(full<=0)return;
+  double width=full*Value/100;
+  dc.DrawRoundedRectangle(Palette.Raw("#5A536E"),null,new Rect(7,mid-3,full,6),3,3);
+  if(width>0)dc.DrawRoundedRectangle(fill,null,new Rect(7,mid-3,width,6),3,3);
+  for(int i=1;i<4;i++){
+   double mark=full*i/4;
+   if(Math.Abs(mark-width)>8)
+    dc.DrawEllipse(Palette.Raw(mark<width?"#D8FFFFFF":"#609C92B8"),null,new Point(7+mark,mid),1,1);
+  }
+  if(Value==0)return;
+  dc.PushTransform(new TranslateTransform(7+width,mid));
+  dc.DrawEllipse(Palette.Raw("#58FFFFFF"),null,new Point(),7,7);
+  dc.DrawGeometry(null,new Pen(Palette.Raw("#80564579"),2){LineJoin=PenLineJoin.Round},star);
+  var border=new Pen(Palette.Raw("#FFF9E9"),1.15){LineJoin=PenLineJoin.Round};
+  dc.DrawGeometry(tip,border,star);
+  dc.DrawEllipse(Brushes.White,null,new Point(-1.15,-1.3),.86,.86);
+  dc.Pop();
+ }
+}
+
 public partial class Starfolio {
  readonly QuotaAlerts reminders=new QuotaAlerts();
  readonly DispatcherTimer quotaTick=new DispatcherTimer{Interval=TimeSpan.FromSeconds(15)};
@@ -88,18 +132,27 @@ public partial class Starfolio {
   }
  }
  TextBlock MeterText(string text,string color,double size){
-  return new TextBlock{Text=text,Foreground=Color(color),FontSize=size,TextTrimming=TextTrimming.CharacterEllipsis,
-   TextWrapping=TextWrapping.NoWrap,VerticalAlignment=VerticalAlignment.Center};
+  var t=new TextBlock{Text=text,Foreground=Color(color),FontSize=size,TextTrimming=TextTrimming.CharacterEllipsis,
+   FontFamily=(FontFamily)w.Resources["sfNumbers"],TextWrapping=TextWrapping.NoWrap,VerticalAlignment=VerticalAlignment.Center};
+  System.Windows.Documents.Typography.SetNumeralAlignment(t,FontNumeralAlignment.Tabular);
+  return t;
  }
  void DrawMeter(QuotaReport report,DateTime now){
   var panel=C<Grid>(report.Owner==1?"ProQuota":"PlusQuota");
   panel.Children.Clear();panel.RowDefinitions.Clear();panel.ToolTip=null;
   if(report.Error!=""||report.Windows.Count==0){
-   var body=new StackPanel{VerticalAlignment=VerticalAlignment.Center};
+   var body=new DockPanel{VerticalAlignment=VerticalAlignment.Center};
+   bool waiting=report.Error=="正在查询额度…";
+   var stamp=MeterText(waiting?"✦":"!",waiting?"#E2D8FF":"#FFDEAD",16);
+   stamp.TextAlignment=TextAlignment.Center;stamp.FontWeight=FontWeights.SemiBold;
+   body.Children.Add(new Border{Width=27,Height=27,CornerRadius=new CornerRadius(14),Background=Color("#534966"),
+    Child=stamp,Margin=new Thickness(1,0,9,0)});
+   var copy=new StackPanel{VerticalAlignment=VerticalAlignment.Center};
    var msg=report.Error==""?"当前额度受限":report.Error;
-   body.Children.Add(MeterText(msg,"#FFF0CE",13));
-   var sub=MeterText(report.Tip==""?"请核对官方用量页":report.Tip,"#D8D0EC",11.5);sub.Margin=new Thickness(0,4,0,0);
-   body.Children.Add(sub);panel.ToolTip=report.Tip;panel.Children.Add(body);return;
+   copy.Children.Add(MeterText(msg,waiting?"#F7F4FF":"#FFE9C7",13));
+   var sub=MeterText(report.Tip==""?"请核对官方用量页":report.Tip,"#D8D0EC",11.5);
+   sub.Margin=new Thickness(0,4,0,0);copy.Children.Add(sub);
+   panel.ToolTip=msg+"\n"+sub.Text;body.Children.Add(copy);panel.Children.Add(body);return;
   }
   bool single=report.Windows.Count==1;
   foreach(var data in report.Windows){
@@ -107,24 +160,26 @@ public partial class Starfolio {
    panel.RowDefinitions.Add(new RowDefinition());
    var group=new StackPanel{VerticalAlignment=VerticalAlignment.Center};
    Grid.SetRow(group,row);panel.Children.Add(group);
-   bool expired=data.Expired(now);
-   string tint=expired?"#CECAE3":data.Level>=2?"#FFAC9C":data.Level==1?"#FFD08F":(report.Owner==1?"#95E8D5":"#FFBEDC");
-   var line=new DockPanel{LastChildFill=true};
-   var reset=MeterText(data.ResetText(now),"#E1DDF1",12);DockPanel.SetDock(reset,Dock.Right);line.Children.Add(reset);
-   var name=MeterText(data.Name,"#FAF9FE",12);name.Margin=new Thickness(0,0,7,0);name.MaxWidth=68;line.Children.Add(name);
-   var percent=MeterText(expired?"—":data.Remaining+"%",tint,13);percent.FontWeight=FontWeights.Bold;line.Children.Add(percent);
+   bool expired=data.Expired(now),low=data.Level>0;
+   string tint=expired?"#CECAE3":data.Level>=2?"#FFAA9D":low?"#FFD08F":report.Owner==1?"#9EF1E2":"#FFCAE1";
+   string start=low?"#FF839B":report.Owner==1?"#AD98FF":"#F495CC";
+   string end=low?"#FFC77B":report.Owner==1?"#8FE9E0":"#FFC6AB";
+   var line=new Grid();
+   line.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(48)});
+   line.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(56)});
+   line.ColumnDefinitions.Add(new ColumnDefinition());
+   var name=MeterText(data.Name,"#F1ECFF",12);line.Children.Add(name);
+   var percent=MeterText(expired?"—":data.Remaining.ToString(),tint,single?20:17);
+   percent.FontWeight=FontWeights.SemiBold;
+   if(!expired)percent.Inlines.Add(new System.Windows.Documents.Run("%"){FontSize=single?14:12});
+   Grid.SetColumn(percent,1);line.Children.Add(percent);
+   var reset=MeterText(data.ResetText(now),"#E2DEEF",12);
+   reset.TextAlignment=TextAlignment.Right;Grid.SetColumn(reset,2);line.Children.Add(reset);
    group.Children.Add(line);
-   var track=new Grid{Height=4,Margin=new Thickness(0,3,0,0)};
-   int value=expired?0:data.Remaining;
-   track.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(value,GridUnitType.Star)});
-   track.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(100-value,GridUnitType.Star)});
-   var rail=new Border{Background=Color("#615A79"),CornerRadius=new CornerRadius(2)};
-   Grid.SetColumnSpan(rail,2);track.Children.Add(rail);
-   if(value>0)track.Children.Add(new Border{Background=Color(tint),CornerRadius=new CornerRadius(2)});
-   group.Children.Add(track);
+   group.Children.Add(new QuotaTrail(expired?0:data.Remaining,start,end));
    if(single){
     string text=report.Blocked?"官方提示当前用量受限":(data.ResetUtc.HasValue&&!expired?data.Countdown(now):"以官方用量页为准");
-    var more=MeterText(text,"#D1CBE7",11.5);more.Margin=new Thickness(0,6,0,0);group.Children.Add(more);
+    var more=MeterText(text,"#DCD6EE",11.5);more.Margin=new Thickness(0,1,0,0);group.Children.Add(more);
    }
    group.ToolTipOpening+=(s,e)=>{group.ToolTip=data.Name+"  ·  "+data.Countdown(DateTime.UtcNow);};
    group.ToolTip=data.Countdown(now);

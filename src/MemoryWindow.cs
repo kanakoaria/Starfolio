@@ -26,7 +26,7 @@ public partial class Starfolio {
   var title=new DockPanel();head.Children.Add(title);
   var close=ActionButton("返回接力");close.Margin=new Thickness(0,0,0,0);close.Click+=(s,e)=>d.Close();
   DockPanel.SetDock(close,Dock.Right);title.Children.Add(close);
-  title.Children.Add(Block("自动项目记忆",23,"#302B45"));
+  title.Children.Add(DisplayType.Label("自动项目记忆",Swatch("Ink")));
   var location=Caption(relay.Root);location.TextTrimming=TextTrimming.CharacterEllipsis;location.TextWrapping=TextWrapping.NoWrap;location.ToolTip=relay.Root;head.Children.Add(location);
   var roles=new Grid();head.Children.Add(roles);
   roles.ColumnDefinitions.Add(new ColumnDefinition());roles.ColumnDefinitions.Add(new ColumnDefinition());
@@ -41,7 +41,7 @@ public partial class Starfolio {
    var btn=ActionButton("启用",true);toggle[i]=btn;btn.VerticalAlignment=VerticalAlignment.Center;
    btn.Margin=new Thickness(5,0,0,0);btn.Background=Color(color);btn.MinWidth=68;DockPanel.SetDock(btn,Dock.Right);body.Children.Add(btn);
    var text=new StackPanel();body.Children.Add(text);
-   text.Children.Add(Block(RoleName(i),16,color));text.Children.Add(summaries[i]=Block("",13,"#413B56"));
+   text.Children.Add(DisplayType.Role(RoleName(i),LabelBrush(color),i));text.Children.Add(summaries[i]=Block("",13,"#413B56"));
    text.Children.Add(dates[i]=Block("",12,"#756E87"));
   }
   var hint=Block("每个角色先绑定专用的工程对话。点「启用」后，在相应 Codex 的设置 → Hooks 中审核星笺。之后照常发消息，回复结束时自动记下进展。",13,"#504674");

@@ -8,6 +8,14 @@ using System.Windows.Input;
 using System.Windows.Controls.Primitives;
 
 public partial class Starfolio {
+ void ShowFontLicenses(Window owner){
+  var d=Dialog("字体许可",690,520);d.Owner=owner;
+  Palette.Apply(d,look.Theme);
+  var box=new TextBox{IsReadOnly=true,IsUndoEnabled=false,TextWrapping=TextWrapping.Wrap,
+    Padding=new Thickness(18),Background=Surface,Foreground=Swatch("Ink"),VerticalScrollBarVisibility=ScrollBarVisibility.Auto};
+  box.Text=DisplayType.License();
+  box.ScrollToHome();d.Content=box;d.ShowDialog();
+ }
  Window AppearanceWindow(){
   var d=Dialog("角色与主题",922,698);
   Appearance saved=look, draft=look.Copy();
@@ -33,7 +41,21 @@ public partial class Starfolio {
   var top=new StackPanel();DockPanel.SetDock(top,Dock.Top);shell.Children.Add(top);
   var title=new DockPanel{Margin=new Thickness(0,0,0,15)};top.Children.Add(title);
   var restore=button("DefaultStyle","恢复默认");DockPanel.SetDock(restore,Dock.Right);title.Children.Add(restore);
-  var heading=text("角色与主题",23,"Ink");heading.FontWeight=FontWeights.Bold;title.Children.Add(heading);
+  var fontRow=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(0,0,18,0)};
+  DockPanel.SetDock(fontRow,Dock.Right);title.Children.Add(fontRow);
+  fontRow.Children.Add(text("标题与按钮",13,"Muted"));
+  var fontChoices=new Button[DisplayType.Names.Length];
+  for(int i=0;i<fontChoices.Length;i++){
+   var b=button("DisplayFont"+i,DisplayType.Names[i]);fontChoices[i]=b;
+   b.Margin=new Thickness(6,0,0,0);b.Padding=new Thickness(6,4,6,4);b.Width=i==DisplayType.Plain?64:98;b.Height=36;
+   if(i!=DisplayType.Plain){
+    b.FontFamily=DisplayType.Yozai;b.FontSize=19;TextOptions.SetTextFormattingMode(b,TextFormattingMode.Ideal);
+    b.ToolTip=DisplayType.Qinggua!=null?"姐姐、标题和按钮使用悠哉，妹妹使用微加粗青呱。":"此版本未加载青呱，姐妹和标题均使用悠哉。";
+   }else{b.FontFamily=DisplayType.Standard;b.FontSize=13;b.ToolTip="使用原来的界面字体";}
+   fontRow.Children.Add(b);
+  }
+  var heading=DisplayType.Label("角色与主题",Swatch("Ink"));
+  heading.SetResourceReference(TextBlock.ForegroundProperty,"sfInk");title.Children.Add(heading);
   var themes=new UniformGrid{Rows=1,Columns=4,Margin=new Thickness(-5,0,-5,0)};top.Children.Add(themes);
   var themeButtons=new Button[4];var selections=new TextBlock[4];
   for(int i=0;i<4;i++){
@@ -74,7 +96,9 @@ public partial class Starfolio {
   ok.SetResourceReference(Control.BackgroundProperty,"sfAccent");ok.Foreground=Brushes.White;
   var cancel=button("CancelStyle","取消");cancel.Margin=new Thickness(0,0,10,0);cancel.IsCancel=true;
   DockPanel.SetDock(ok,Dock.Right);foot.Children.Add(ok);DockPanel.SetDock(cancel,Dock.Right);foot.Children.Add(cancel);
-  var note=text("昵称和语气仅用于星笺。表情预览不会切换账号或修改实际额度。",12,"Muted");
+  var license=button("FontLicenses","字体许可");license.Margin=new Thickness(0,0,10,0);
+  license.Click+=(s,e)=>ShowFontLicenses(d);DockPanel.SetDock(license,Dock.Right);foot.Children.Add(license);
+  var note=text(DisplayType.Qinggua!=null?"姐姐和标题用悠哉，妹妹用微加粗青呱。正文保持常规。":"此版本未加载青呱，妹妹暂用悠哉。正文保持常规。",12,"Muted");
   note.Margin=new Thickness(0,0,10,0);foot.Children.Add(note);
   var cards=new Grid();shell.Children.Add(cards);
   cards.ColumnDefinitions.Add(new ColumnDefinition());cards.ColumnDefinitions.Add(new ColumnDefinition());
@@ -106,8 +130,8 @@ public partial class Starfolio {
    sampleCards[i]=box;stack.Children.Add(box);
    var art=new Image{Width=76,Height=64,Margin=new Thickness(0,0,13,0),VerticalAlignment=VerticalAlignment.Center};clouds[i]=art;speech.Children.Add(art);
    var copy=new StackPanel{VerticalAlignment=VerticalAlignment.Center};speech.Children.Add(copy);
-   var by=text("",13,i==0?"AccentText":"Rose");by.FontWeight=FontWeights.Bold;by.TextWrapping=TextWrapping.NoWrap;
-   by.TextTrimming=TextTrimming.CharacterEllipsis;by.Margin=new Thickness(0,0,0,5);titles[i]=by;copy.Children.Add(by);
+   var by=DisplayType.Role("",Swatch("Ink"),i);by.Caption.SetResourceReference(TextBlock.ForegroundProperty,i==0?"sfAccentText":"sfRose");
+   by.Margin=new Thickness(0,0,0,5);titles[i]=by.Caption;copy.Children.Add(by);
    var saying=text("",13,"Ink");saying.LineHeight=20;quotes[i]=saying;copy.Children.Add(saying);
   }
   Action<Button,bool> select=(b,on)=>{
@@ -119,6 +143,10 @@ public partial class Starfolio {
    draft.Motion=motion.IsChecked==true;draft.Faces=face.IsChecked==true;draft.Lines=line.IsChecked==true;draft.Address=address.Text.Trim();
    for(int i=0;i<2;i++)draft.Names[i]=String.IsNullOrWhiteSpace(names[i].Text)?(i==0?"白龙姐姐":"白龙妹妹"):names[i].Text.Trim();
    for(int i=0;i<4;i++){select(themeButtons[i],i==draft.Theme);selections[i].Visibility=i==draft.Theme?Visibility.Visible:Visibility.Hidden;}
+   for(int i=0;i<fontChoices.Length;i++){
+    select(fontChoices[i],i==draft.Lettering);
+    System.Windows.Automation.AutomationProperties.SetItemStatus(fontChoices[i],i==draft.Lettering?"已选中":"");
+   }
    for(int i=0;i<moods.Length;i++)select(moods[i],i==sample);
    for(int i=0;i<2;i++){
     for(int j=0;j<3;j++)select(modes[i,j],j==draft.Tones[i]);
@@ -134,12 +162,17 @@ public partial class Starfolio {
    motion.IsChecked=draft.Motion;address.Text=draft.Address;face.IsChecked=draft.Faces;line.IsChecked=draft.Lines;
    for(int i=0;i<2;i++)names[i].Text=draft.Names[i];
    filling=false;
-   Palette.Apply(d,draft.Theme);paint();
+   Palette.Apply(d,draft.Theme);DisplayType.Apply(d,draft.Lettering);paint();
   };
+  for(int i=0;i<fontChoices.Length;i++){
+   int id=i; fontChoices[i].Click+=(s,e)=>{
+    draft.Lettering=id;DisplayType.Apply(d,id);DisplayType.Apply(w,id);paint();
+   };
+  }
   for(int i=0;i<4;i++){
    int id=i;themeButtons[i].Click+=(s,e)=>{
     draft.Theme=id;Palette.Apply(d,id);paint();
-    var previewLook=saved.Copy();previewLook.Theme=id;ApplyAppearance(previewLook);
+    var previewLook=saved.Copy();previewLook.Theme=id;previewLook.Lettering=draft.Lettering;ApplyAppearance(previewLook);
    };
   }
   for(int i=0;i<moods.Length;i++){int id=i;moods[i].Click+=(s,e)=>{sample=id;paint();};}
@@ -157,7 +190,11 @@ public partial class Starfolio {
    }catch(Exception ex){note.Text=ex.Message;note.Foreground=LabelBrush("#AE354E");}
   };
   cancel.Click+=(s,e)=>d.Close();
-  d.Closed+=(s,e)=>{if(!applied&&!Object.ReferenceEquals(look,saved))ApplyAppearance(saved);};
+  d.Closed+=(s,e)=>{
+   if(applied)return;
+   if(!Object.ReferenceEquals(look,saved))ApplyAppearance(saved);
+   else DisplayType.Apply(w,saved.Lettering);
+  };
   fill();return d;
  }
 }

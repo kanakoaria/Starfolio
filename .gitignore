@@ -37,3 +37,13 @@
 !/src/Setup.cs
 !/src/Sky.cs
 !/src/Store.cs
+!/src/fonts/
+/src/fonts/*
+!/src/fonts/Yozai/
+/src/fonts/Yozai/*
+!/src/fonts/Yozai/OFL.txt
+!/src/fonts/Yozai/Yozai-Medium.ttf
+!/src/fonts/Qinggua/
+/src/fonts/Qinggua/*
+!/src/fonts/Qinggua/NOTICE.txt
+!/src/fonts/Qinggua/QingguaMoeSans.ttf

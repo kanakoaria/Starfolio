@@ -13,7 +13,7 @@ public partial class Starfolio {
  StackPanel ToolPane(Window d,string label,string body){
   var panel=new StackPanel{Margin=new Thickness(22,17,22,16)};
   d.Content=panel;
-  var title=Block(label,20,"#312947");title.FontWeight=FontWeights.Bold;title.TextWrapping=TextWrapping.NoWrap;title.TextTrimming=TextTrimming.CharacterEllipsis;title.ToolTip=label;panel.Children.Add(title);
+  var title=DisplayType.Label(label,Swatch("Ink"));title.TextWrapping=TextWrapping.NoWrap;title.TextTrimming=TextTrimming.CharacterEllipsis;title.ToolTip=label;panel.Children.Add(title);
   panel.Children.Add(Caption(body));return panel;
  }
  TextBox ToolField(string text,int max){

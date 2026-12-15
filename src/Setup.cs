@@ -10,7 +10,7 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("星笺 · 安装程序")]
 [assembly: AssemblyProduct("Starfolio Setup")]
 [assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.2")]
+[assembly: AssemblyFileVersion("1.0.0.3")]
 
 internal static class Setup {
  static string folder,desktop,menu;
@@ -102,7 +102,7 @@ internal static class Setup {
    AutoScaleMode=AutoScaleMode.Dpi,BackColor=Color.FromArgb(247,247,252),ForeColor=Color.FromArgb(41,36,65)};
   dialog.Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
   var purple=Color.FromArgb(103,82,185);
-  dialog.Controls.Add(new Label{Text="✦   星笺工作台    /    v1.0 RC2",Font=new Font("Microsoft YaHei UI",17,FontStyle.Bold),ForeColor=purple,Location=new Point(25,23),AutoSize=true});
+  dialog.Controls.Add(new Label{Text="✦   星笺工作台    /    v1.0 RC3",Font=new Font("Microsoft YaHei UI",17,FontStyle.Bold),ForeColor=purple,Location=new Point(25,23),AutoSize=true});
   dialog.Controls.Add(new Label{Text="安装到当前用户的目录，同时创建开始菜单快捷方式。\r\n旧版数据、工程文件和账号设置会保留。",Location=new Point(28,82),Size=new Size(488,51)});
   dialog.Controls.Add(new TextBox{Text=folder,ReadOnly=true,BackColor=Color.White,BorderStyle=BorderStyle.FixedSingle,Location=new Point(29,140),Width=486});
   var icon=new CheckBox{Text="创建桌面快捷方式",Checked=true,Location=new Point(30,185),AutoSize=true};dialog.Controls.Add(icon);

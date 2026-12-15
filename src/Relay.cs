@@ -93,7 +93,7 @@ public partial class Starfolio {
   var memory=ActionButton("自动记忆",true);memory.Margin=new Thickness(0);DockPanel.SetDock(memory,Dock.Right);heading.Children.Add(memory);
   var choose=ActionButton("选择项目");DockPanel.SetDock(choose,Dock.Right);heading.Children.Add(choose);
   var copy=ActionButton("复制路径");DockPanel.SetDock(copy,Dock.Right);heading.Children.Add(copy);
-  heading.Children.Add(Block("项目接力",23,"#302B45"));
+  heading.Children.Add(DisplayType.Label("项目接力",Swatch("Ink")));
   var dir=Caption("");dir.TextTrimming=TextTrimming.CharacterEllipsis;dir.TextWrapping=TextWrapping.NoWrap;DockPanel.SetDock(dir,Dock.Top);container.Children.Add(dir);
   var status=Caption("");status.Margin=new Thickness(0,10,0,0);DockPanel.SetDock(status,Dock.Bottom);container.Children.Add(status);
   var columns=new Grid();container.Children.Add(columns);
@@ -148,7 +148,7 @@ public partial class Starfolio {
    var avatar=new Image{Source=faces[i],Width=61,Height=61};RenderOptions.SetBitmapScalingMode(avatar,BitmapScalingMode.HighQuality);
    top.Children.Add(avatar);
    var name=new StackPanel{Margin=new Thickness(12,4,0,0)};
-   top.Children.Add(name);var roleTitle=Block(RoleName(i),16,accent);roleTitle.MaxWidth=196;roleTitle.TextWrapping=TextWrapping.NoWrap;roleTitle.TextTrimming=TextTrimming.CharacterEllipsis;roleTitle.ToolTip=RoleName(i);name.Children.Add(roleTitle);
+   top.Children.Add(name);var roleTitle=DisplayType.Role(RoleName(i),LabelBrush(accent),i);roleTitle.MaxWidth=196;roleTitle.ToolTip=RoleName(i);name.Children.Add(roleTitle);
    labels[i]=Block("",12,"#706F80");name.Children.Add(labels[i]);
    var jump=ActionButton("打开接手草稿",true);jump.Background=Color(accent);jump.Margin=new Thickness(0,12,0,7);p.Children.Add(jump);jumps[i]=jump;
    var row=new System.Windows.Controls.Primitives.UniformGrid{Columns=2};p.Children.Add(row);

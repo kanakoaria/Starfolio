@@ -17,8 +17,8 @@ using Microsoft.Win32;
 [assembly: AssemblyTitle("星笺 · Starfolio")]
 [assembly: AssemblyProduct("Starfolio")]
 [assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.2")]
-[assembly: AssemblyInformationalVersion("1.0.0-rc.2")]
+[assembly: AssemblyFileVersion("1.0.0.3")]
+[assembly: AssemblyInformationalVersion("1.0.0-rc.3")]
 #endif
 
 public partial class Starfolio {
@@ -190,7 +190,7 @@ public partial class Starfolio {
   string data=c.Markdown(brief);
   if(brief){
    var edit=new Window{Title="交接单草稿   /   请核对摘录并删除敏感内容",Width=680,Height=570,WindowStartupLocation=WindowStartupLocation.CenterOwner,Owner=w,FontFamily=w.FontFamily};
-   Palette.Apply(edit,look.Theme);edit.Background=Swatch("Canvas");edit.Foreground=Swatch("Ink");
+   Palette.Apply(edit,look.Theme);DisplayType.Apply(edit,look.Lettering);edit.Background=Swatch("Canvas");edit.Foreground=Swatch("Ink");
    var p=new DockPanel{Margin=new Thickness(20)};
    var save=new Button{Content="保存为 Markdown",Style=(Style)w.FindResource(typeof(Button)),HorizontalAlignment=HorizontalAlignment.Right,Margin=new Thickness(0,12,0,0)};
    DockPanel.SetDock(save,Dock.Bottom);p.Children.Add(save);

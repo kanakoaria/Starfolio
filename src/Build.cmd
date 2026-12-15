@@ -20,7 +20,7 @@ if /i "%~1"=="v031" goto desktop
 if errorlevel 1 exit /b 1
 set "MEMORY=/resource:%TARGET%.Memory.exe,Starfolio.Memory.exe"
 :desktop
-"%F%\csc.exe" /nologo /target:winexe /platform:x64 /codepage:65001 %FLAGS% /out:%TARGET%.exe /win32icon:obj\star.ico %REFS% %MEMORY% /resource:Main.xaml /resource:Pro.png /resource:ProBody.png /resource:Plus.png /resource:PlusBody.png %SOURCES%
+"%F%\csc.exe" /nologo /target:winexe /platform:x64 /codepage:65001 %FLAGS% /out:%TARGET%.exe /win32icon:obj\star.ico %REFS% %MEMORY% /resource:obj\lettering.resources,%TARGET%.g.resources /resource:Main.xaml /resource:Pro.png /resource:ProBody.png /resource:Plus.png /resource:PlusBody.png %SOURCES%
 if errorlevel 1 exit /b 1
 if /i not "%~1"=="setup" exit /b 0
 "%F%\csc.exe" /nologo /target:winexe /define:INSTALLER /platform:x64 /codepage:65001 /out:Setup.exe /win32icon:obj\star.ico %REFS% /r:Microsoft.CSharp.dll /resource:Starfolio.exe,payload Setup.cs Desktop.cs

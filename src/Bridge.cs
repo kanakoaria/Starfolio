@@ -67,7 +67,7 @@ public partial class Starfolio {
  }
  void BackupDialog(){
   var d=Dialog("档案备份",540,310);var p=new StackPanel{Margin=new Thickness(23)};d.Content=p;
-  p.Children.Add(Block("备份与合并",21,"#342A4F"));
+  p.Children.Add(DisplayType.Label("备份与合并",LabelBrush("#342A4F")));
   p.Children.Add(Caption("备份收录的文字、来源、路径和分类。仅当前 Windows 用户在本机可恢复，不含登录信息、附件或原始数据库。"));
   var save=ActionButton("新建加密备份",true);save.IsEnabled=all.Count>0;p.Children.Add(save);
   var open=ActionButton("从备份补回缺少的记录");open.Margin=new Thickness(0,10,8,6);p.Children.Add(open);

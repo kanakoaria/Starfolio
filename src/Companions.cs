@@ -157,7 +157,7 @@ public partial class Starfolio {
   if(deskReady)PaintDesk(now);
  }
  void ApplyAppearance(Appearance next){
-  look=next;Palette.Apply(w,look.Theme);PaintFilters();PaintNames();
+  look=next;Palette.Apply(w,look.Theme);DisplayType.Apply(w,look.Lettering);PaintFilters();PaintNames();
   if(deskReady)StyleDesk();
   // Keep the current search, paginated messages, selection and scroll position.
   foreach(var header in C<StackPanel>("Talk").Children.OfType<TextBlock>()){

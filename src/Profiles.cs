@@ -159,7 +159,7 @@ public partial class Starfolio {
   var original=ActionButton("打开原版 ChatGPT");DockPanel.SetDock(original,Dock.Right);top.Children.Add(original);
   var map=new ComboBox{Style=(Style)w.FindResource("sfChoice"),ItemsSource=new[]{"两边均独立","Pro 使用原版","Plus 使用原版"},SelectedIndex=nativeOwner,MinWidth=147,Margin=new Thickness(0,0,10,0),VerticalContentAlignment=VerticalAlignment.Center};
   DockPanel.SetDock(map,Dock.Right);top.Children.Add(map);
-  top.Children.Add(Block("双账号启动台",23,"#312947"));intro.Children.Add(top);
+  top.Children.Add(DisplayType.Label("双账号启动台",Swatch("Ink")));intro.Children.Add(top);
   var expl=Caption("点立绘即可启动。原版沿用开始菜单的登录，独立模式保留原有目录。角色标签不验证账号身份。");
   original.Click+=(s,e)=>Native(expl);intro.Children.Add(expl);
   var notes=new TextBlock[2];var labels=new Button[2];
@@ -193,7 +193,7 @@ public partial class Starfolio {
    var p=new StackPanel{VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(6,0,0,0)};Grid.SetColumn(p,1);inside.Children.Add(p);
    string accent=i==0?"#6544B0":"#B1486B";
    var badge=Block(i==0?"PRO  /  01":"PLUS  /  02",13,accent);badge.FontWeight=FontWeights.Bold;p.Children.Add(badge);
-   var nickname=Block(look.Names[i],19,"#2D283A");nickname.TextWrapping=TextWrapping.NoWrap;nickname.TextTrimming=TextTrimming.CharacterEllipsis;nickname.ToolTip=RoleName(i);p.Children.Add(nickname);
+   var nickname=DisplayType.Role(look.Names[i],Swatch("Ink"),i,true);nickname.ToolTip=RoleName(i);p.Children.Add(nickname);
    var note=Caption(Instance(owner));notes[k]=note;note.MinHeight=41;note.ToolTip=LogRoot.Home(owner);p.Children.Add(note);
    var menu=new StackPanel();
    var advanced=new Expander{Foreground=Swatch("Ink"),Header=Block("高级选项 · 独立 CLI",12,"#37344A"),FontSize=12,Content=menu,Margin=new Thickness(0,7,0,0)};

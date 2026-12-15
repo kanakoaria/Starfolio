@@ -20,7 +20,7 @@ public partial class Starfolio {
  }
  Window Dialog(string title,int width,int height){
   var d=new Window{Title="星笺   /   "+title,Owner=w,WindowStartupLocation=WindowStartupLocation.CenterOwner,Width=width,Height=height,MinWidth=width-50,MinHeight=height-35,Background=Color("#F6F6FC"),FontFamily=w.FontFamily,FontSize=14,Foreground=w.Foreground,Icon=w.Icon};
-  Palette.Apply(d,look.Theme);d.Resources[typeof(Button)]=w.FindResource(typeof(Button));return d;
+  Palette.Apply(d,look.Theme);DisplayType.Apply(d,look.Lettering);d.Resources[typeof(Button)]=w.FindResource(typeof(Button));return d;
  }
  Button ActionButton(string label,bool dark=false){
   var b=new Button{Content=label,Margin=new Thickness(0,0,8,0),Padding=new Thickness(14,9,14,9)};
@@ -108,7 +108,7 @@ public partial class Starfolio {
   var d=Dialog("历史记录诊断",810,639);
   var outer=new DockPanel{Margin=new Thickness(23)};
   var head=new StackPanel();DockPanel.SetDock(head,Dock.Top);outer.Children.Add(head);
-  head.Children.Add(Block("本地会话位置",21,"#302C4B"));
+  head.Children.Add(DisplayType.Label("本地会话位置",LabelBrush("#302C4B")));
   head.Children.Add(Caption("按路径比较原生与独立目录。点“收录”才读取正文和标题，原生目录不推断套餐。"));
   var foot=Caption("侧栏缺少项目时，请检查官方客户端的账号、工作区以及 ChatGPT / Codex 视图和归档。这里无法检测云端、已删除或仅保存在其他数据库中的记录。");
   DockPanel.SetDock(foot,Dock.Bottom);outer.Children.Add(foot);

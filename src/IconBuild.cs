@@ -6,6 +6,17 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 internal static class IconBuild {
  [STAThread] static void Main(){
+  // WPF resolves application fonts from the desktop assembly's .g.resources.
+  using(var fonts=new System.Resources.ResourceWriter(Path.Combine("obj","lettering.resources"))){
+   string directory=Path.Combine("fonts","Yozai");
+   fonts.AddResource("fonts/yozai.ttf",File.OpenRead(Path.Combine(directory,"Yozai-Medium.ttf")),true);
+   fonts.AddResource("fonts/yozai-ofl.txt",File.OpenRead(Path.Combine(directory,"OFL.txt")),true);
+   string qinggua=Path.Combine("fonts","Qinggua","QingguaMoeSans.ttf");
+   if(File.Exists(qinggua)){
+    fonts.AddResource("fonts/qinggua.ttf",File.OpenRead(qinggua),true);
+    fonts.AddResource("fonts/qinggua-notice.txt",File.OpenRead(Path.Combine("fonts","Qinggua","NOTICE.txt")),true);
+   }
+  }
   var sizes=new[]{16,24,32,48,64,128,256};
   var pngs=new List<byte[]>();
   foreach(var size in sizes){
