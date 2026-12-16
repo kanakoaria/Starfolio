@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key><string>Starfolio</string>
+  <key>CFBundleDisplayName</key><string>星笺</string>
+  <key>CFBundleIdentifier</key><string>app.starfolio.desktop</string>
+  <key>CFBundleExecutable</key><string>Starfolio</string>
+  <key>CFBundleShortVersionString</key><string>1.0.8</string>
+  <key>CFBundleVersion</key><string>81</string>
+  <key>CFBundleIconFile</key><string>Starfolio.icns</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>LSMinimumSystemVersion</key><string>13.0</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSPrincipalClass</key><string>NSApplication</string>
+  <key>NSAccessibilityUsageDescription</key>
+  <string>仅用于在星笺启动的 Codex 窗口中定位聊天区、避开输入框并显示白龙状态。</string>
+</dict>
+</plist>

@@ -1,0 +1,26 @@
+name: macOS source checks
+on:
+  push:
+    paths:
+      - 'macOS/**'
+      - 'src/*.png'
+      - 'src/HomeArt/*.png'
+      - 'src/fonts/Yozai/**'
+      - '.github/workflows/macos.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Compile, run local tests and verify the app
+        run: bash macOS/build.sh
