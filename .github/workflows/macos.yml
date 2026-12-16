@@ -32,3 +32,15 @@ jobs:
               gsub(/%/, "%25")
               print "::error::" substr($0,1,600)
             }'
+      - name: Verify the other architecture without distributing a binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          host=$(uname -m)
+          other=arm64
+          if [[ "$host" == arm64 ]]; then other=x86_64; fi
+          xcrun lipo -verify_arch "$host" macOS/build/Starfolio.app/Contents/MacOS/Starfolio
+          xcrun swiftc -swift-version 5 -parse-as-library -target "$other-apple-macos13.0" \
+            -sdk "$(xcrun --sdk macosx --show-sdk-path)" macOS/Sources/*.swift \
+            -o "$RUNNER_TEMP/Starfolio-$other"
+          xcrun lipo -verify_arch "$other" "$RUNNER_TEMP/Starfolio-$other"
