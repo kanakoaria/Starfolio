@@ -87,13 +87,15 @@ struct StarScene: View {
             }
             .frame(width: geo.size.width, height: geo.size.height)
             .overlay(alignment: .topTrailing) {
-                if settings.badges {
+                if settings.badges || (settings.rings && area.usage != nil) {
                     HStack(spacing: 6) {
-                        Image(systemName: role.sign)
-                        Text(role.id)
-                        if let bucket = quota.lowest {
-                            Text("\(bucket.remaining)%").bold().foregroundColor(bucket.remaining <= 20 ? .orange : ink)
-                            Text(bucket.reset, style: .time)
+                        if settings.badges {
+                            Image(systemName: role.sign)
+                            Text(role.id)
+                            if let bucket = quota.lowest {
+                                Text("\(bucket.remaining)%").bold().foregroundColor(bucket.remaining <= 20 ? .orange : ink)
+                                Text(bucket.reset, style: .time)
+                            }
                         }
                         if settings.rings, let n = area.usage {
                             ZStack {

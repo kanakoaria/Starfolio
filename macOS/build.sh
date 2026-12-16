@@ -30,7 +30,7 @@ done
 iconutil -c icns "$work/Starfolio.iconset" -o "$resources/Starfolio.icns"
 xcrun swiftc -swift-version 5 -parse-as-library Sources/Core.swift Sources/Local.swift Tests/Check.swift -o "$work/check"
 "$work/check"
-xcrun swiftc -swift-version 5 -parse-as-library -O Sources/*.swift -o "$app/Contents/MacOS/Starfolio"
+xcrun swiftc -swift-version 5 -parse-as-library -O -whole-module-optimization Sources/*.swift -o "$app/Contents/MacOS/Starfolio"
 codesign --force --sign - --identifier app.starfolio.desktop "$app"
 codesign --verify --strict "$app"
 if [[ -e build/Starfolio.app || -L build/Starfolio.app ]]; then

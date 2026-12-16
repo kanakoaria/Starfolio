@@ -1,4 +1,5 @@
 import Foundation
+import CoreGraphics
 
 enum Sister: String, CaseIterable, Identifiable, Codable {
     case pro = "Pro", plus = "Plus"

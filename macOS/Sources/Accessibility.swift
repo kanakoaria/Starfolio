@@ -114,6 +114,15 @@ final class ChatReader {
         guard let win = element(app, "AXFocusedWindow"), let window = frame(win),
               attr(win, "AXMinimized") as? Bool != true,
               attr(win, "AXSubrole") as? String == "AXStandardWindow" else { return nil }
+        // In long threads the composer can be much cheaper to reach from focus.
+        // Still require a known editor and its own validated window and dock.
+        if let editor = element(app, "AXFocusedUIElement"),
+           let editorWindow = element(editor, "AXWindow"), CFEqual(win, editorWindow),
+           classes(editor).contains("ProseMirror"),
+           let area = locate(editor, window: window), !expired,
+           let current = element(app, "AXFocusedWindow"), CFEqual(win, current), frame(win) == window {
+            return area
+        }
         var stack = [win], found: PanelArea?, remaining = 600
         while let item = stack.popLast() {
             if expired || remaining == 0 { return nil }
