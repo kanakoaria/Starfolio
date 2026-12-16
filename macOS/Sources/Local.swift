@@ -31,7 +31,7 @@ enum Local {
         let input = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
         defer { try? input.close() }
         var info = stat()
-        guard fstat(fd, &info) == 0, (info.st_mode & S_IFMT) == S_IFREG,
+        guard fstat(fd, &info) == 0, (info.st_mode & mode_t(S_IFMT)) == mode_t(S_IFREG),
               info.st_nlink == 1, info.st_size <= limit else { throw LocalProblem.unsafe }
         let bytes = try input.read(upToCount: limit + 1) ?? Data()
         guard bytes.count <= limit else { throw LocalProblem.invalid }

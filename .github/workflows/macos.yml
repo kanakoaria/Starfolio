@@ -19,8 +19,16 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
       - name: Compile, run local tests and verify the app
-        run: bash macOS/build.sh
+        shell: bash
+        run: |
+          set -o pipefail
+          bash macOS/build.sh 2>&1 | awk '
+            { print }
+            /error:|Fatal error|Precondition failed|Assertion failed|command not found|Invalid Iconset/ {
+              gsub(/%/, "%25")
+              print "::error::" substr($0,1,600)
+            }'
